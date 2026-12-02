@@ -21,7 +21,7 @@ public class Multa implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
-	private String ano;
+	private Integer ano;
 	private String cidade;
 	
 	@ManyToOne
@@ -44,7 +44,7 @@ public class Multa implements Serializable {
 
     public Multa() {}
 
-    public Multa(Long id, Carro carro, String ano, String cidade, Infracao infracao,
+    public Multa(Long id, Carro carro, Integer ano, String cidade, Infracao infracao,
                  Boolean paga, Double valorPago, LocalDate dataPagamento) {
         this.id = id;
         this.carro = carro;
@@ -82,11 +82,11 @@ public class Multa implements Serializable {
 		this.id = id;
 	}
 
-	public String getAno() {
+	public Integer getAno() {
 		return ano;
 	}
 
-	public void setAno(String ano) {
+	public void setAno(Integer ano) {
 		this.ano = ano;
 	}
 
