@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Multas por Carro</title>
+    <link th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}" rel="stylesheet">
+</head>
+<body class="container mb-5">
+
+    <div th:insert="~{Menu :: menu}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h2>Relatório de Multas por Veículo</h2>
+        <a th:href="@{/multas}" class="btn btn-outline-secondary">Voltar para Multas</a>
+    </div>
+
+    <!-- Formulário de Busca por Placa -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/relatorio-multas/buscar}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label for="placa" class="form-label fw-bold">Placa do Veículo</label>
+                    <input type="text" id="placa" name="placa" class="form-control text-uppercase"
+                           placeholder="Ex: ABC1234" th:value="${placaBuscada}" required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Alerta quando não houver resultados -->
+    <div th:if="${placaBuscada != null and #lists.isEmpty(multas)}" class="alert alert-warning">
+        Nenhuma multa encontrada para a placa <strong th:text="${placaBuscada}">ABC1234</strong>.
+    </div>
+
+    <!-- Exibição do Relatório -->
+    <div th:if="${resumoGeral != null}">
+
+        <!-- 5.1 Resumo Geral do Carro -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Resumo Geral do Carro</h5>
+                <span class="badge bg-danger fs-6">
+                    Total de pontos perdidos: <span th:text="${resumoGeral.totalPontos}">0</span> pontos
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-bordered mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Placa</th>
+                            <th>Total de multas</th>
+                            <th>Pagas</th>
+                            <th>Pendentes</th>
+                            <th>Valor total</th>
+                            <th>Valor pago</th>
+                            <th>Valor devido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="fw-bold">
+                            <td th:text="${resumoGeral.placa}">ABC1234</td>
+                            <td th:text="${resumoGeral.totalMultas}">4</td>
+                            <td class="text-success" th:text="${resumoGeral.pagas}">2</td>
+                            <td class="text-warning" th:text="${resumoGeral.pendentes}">2</td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(resumoGeral.valorTotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                            <td class="text-success" th:text="'R$ ' + ${#numbers.formatDecimal(resumoGeral.valorPago, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                            <td class="text-danger" th:text="'R$ ' + ${#numbers.formatDecimal(resumoGeral.valorDevido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5.2 Lista de Multas do Carro -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Lista de Multas do Carro</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped table-hover mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Ano</th>
+                            <th>Cidade</th>
+                            <th>Infração</th>
+                            <th>Valor</th>
+                            <th>Pontos</th>
+                            <th>Valor pago</th>
+                            <th>Valor devido</th>
+                            <th>Situação</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${multas}">
+                            <td th:text="${m.ano}">2025</td>
+                            <td th:text="${m.cidade}">Corumbá</td>
+                            <td th:text="${m.infracao?.descricao}">Excesso de velocidade</td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(m.valorInfracao, 1, 'POINT', 2, 'COMMA')}">R$ 293,47</td>
+                            <td th:text="${m.infracao?.pontos}">5</td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(m.valorPago, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(m.valorDevido, 1, 'POINT', 2, 'COMMA')}">R$ 293,47</td>
+                            <td>
+                                <span th:if="${m.situacao == 'Paga'}" class="badge bg-success">Paga</span>
+                                <span th:if="${m.situacao == 'Pendente'}" class="badge bg-warning text-dark">Pendente</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/multas/pagamento/{id}(id=${m.id})}" class="btn btn-sm btn-outline-primary">
+                                    Atualizar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5.3 Resumo por Ano -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Resumo por Ano</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-bordered table-striped mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ano</th>
+                            <th>Quantidade</th>
+                            <th>Valor total</th>
+                            <th>Valor pago</th>
+                            <th>Valor devido</th>
+                            <th>Pontos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="anoResumo : ${resumosPorAno}">
+                            <td class="fw-bold" th:text="${anoResumo.ano}">2025</td>
+                            <td th:text="${anoResumo.quantidade}">2</td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(anoResumo.valorTotal, 1, 'POINT', 2, 'COMMA')}">R$ 325,39</td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(anoResumo.valorPago, 1, 'POINT', 2, 'COMMA')}">R$ 50,00</td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(anoResumo.valorDevido, 1, 'POINT', 2, 'COMMA')}">R$ 275,39</td>
+                            <td th:text="${anoResumo.pontos}">11</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
