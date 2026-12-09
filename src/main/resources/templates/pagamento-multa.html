@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Atualizar Pagamento da Multa</title>
+    <link th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}" rel="stylesheet">
+</head>
+<body class="container">
+
+    <div th:insert="~{Menu :: menu}"></div>
+
+    <div class="card shadow-sm mx-auto mt-4" style="max-width: 600px;">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Atualizar Pagamento da Multa</h4>
+        </div>
+        <div class="card-body">
+
+            <!-- Informações da Multa -->
+            <div class="alert alert-light border mb-3">
+                <p class="mb-1"><strong>Placa:</strong> <span th:text="${multa.carro?.placa}">ABC1234</span></p>
+                <p class="mb-1"><strong>Infração:</strong> <span th:text="${multa.infracao?.descricao}">Excesso de velocidade</span></p>
+                <p class="mb-1"><strong>Cidade / Ano:</strong> <span th:text="${multa.cidade + ' - ' + multa.ano}">Corumbá - 2024</span></p>
+                <p class="mb-1"><strong>Valor da Infração:</strong>
+                    <span th:text="'R$ ' + ${#numbers.formatDecimal(multa.valorInfracao, 1, 'POINT', 2, 'COMMA')}">R$ 293,47</span>
+                </p>
+                <p class="mb-0"><strong>Valor Devido Atual:</strong>
+                    <span class="text-danger fw-bold"
+                          th:text="'R$ ' + ${#numbers.formatDecimal(multa.valorDevido, 1, 'POINT', 2, 'COMMA')}">R$ 293,47</span>
+                </p>
+            </div>
+
+            <!-- Formulário de Atualização -->
+            <form th:action="@{/multas/pagamento/salvar}" method="post">
+                <input type="hidden" name="id" th:value="${multa.id}" />
+
+                <div class="mb-3">
+                    <label for="valorPago" class="form-label fw-bold">Valor Pago (R$)</label>
+                    <input type="number" step="0.01" min="0" id="valorPago" name="valorPago"
+                           class="form-control" th:value="${multa.valorPago}" required />
+                    <div class="form-text">
+                        Se o valor pago for maior ou igual ao valor da infração, a situação será atualizada para <strong>Paga</strong>.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="dataPagamento" class="form-label fw-bold">Data de Pagamento</label>
+                    <input type="date" id="dataPagamento" name="dataPagamento"
+                           class="form-control" th:value="${multa.dataPagamento}" required />
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/relatorio-multas/buscar(placa=${multa.carro?.placa})}" class="btn btn-secondary">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success">Salvar Pagamento</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</body>
+</html>
